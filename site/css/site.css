@@ -116,12 +116,12 @@ dialog{border:0;padding:0;background:#000000f2;max-width:none;max-height:none;wi
 .vf{position:relative}
 .vp,.vp iframe,.vk{position:absolute;inset:0;width:100%;height:100%;border:0}
 .vk{cursor:pointer}
-.vc{position:absolute;inset:0;display:grid;place-items:center;border:0;padding:0;cursor:pointer;background:#0d0a06 url(../img/made.jpg) center/cover;transition:opacity .25s}
+.vc{position:absolute;inset:0;display:grid;place-items:center;border:0;padding:0;cursor:pointer;background:#0d0a06 url(../img/made.jpg) center/cover}
 .vc::before{content:"";position:absolute;inset:0;background:#0d0a06a6}
 .vc span{position:relative;display:grid;place-items:center;width:clamp(64px,8vw,92px);aspect-ratio:1;border-radius:50%;background:var(--a);color:#fff;box-shadow:0 10px 30px #0006;transition:transform .2s}
 .vc:hover span,.vc:focus-visible span{transform:scale(1.06)}
 .vc svg{width:42%;fill:currentColor;margin-left:6%}
-.vf.play .vc{opacity:0;pointer-events:none}
+.vf.play .vc{opacity:0;pointer-events:none;transition:opacity .3s}
 .vbar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;gap:14px;padding:28px 18px 14px;background:linear-gradient(#0000,#000c);color:#fff;transition:opacity .3s}
 @media(hover:hover){.vf.play:not(:hover) .vbar{opacity:0}}
 .vpb{flex:none;display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:#fff2;color:#fff;cursor:pointer}
