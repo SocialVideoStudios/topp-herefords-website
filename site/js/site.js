@@ -80,6 +80,25 @@
     var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
   }
 
+  // Hero: fills the screen under the ribbon, and drifts gently as you scroll away from it
+  var hero = $('.hero'), an0 = $('.an0');
+  function heroFit() { document.documentElement.style.setProperty('--an', (an0 && an0.isConnected && an0.offsetHeight) ? an0.offsetHeight + 'px' : '0px'); }
+  heroFit(); addEventListener('resize', heroFit);
+  if (an0) new MutationObserver(heroFit).observe(document.body, { childList: true, subtree: false, attributes: true, attributeFilter: ['class', 'style'] });
+  if (an0) an0.addEventListener('click', function () { setTimeout(heroFit, 50); setTimeout(heroFit, 400); });
+  if (hero && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    var hImg = $(':scope>img', hero), hW = $(':scope>.w', hero), hS = $('.scr', hero), hQ = false;
+    var drift = function () {
+      hQ = false;
+      var h = hero.offsetHeight, y = Math.min(Math.max(scrollY, 0), h), p = y / h;
+      if (hImg) hImg.style.translate = '0 ' + (y * 0.32).toFixed(1) + 'px';
+      if (hW) { hW.style.translate = '0 ' + (-y * 0.1).toFixed(1) + 'px'; hW.style.opacity = Math.max(0, 1 - p * 1.35).toFixed(3); }
+      if (hS) hS.style.opacity = Math.max(0, 1 - p * 5).toFixed(3);
+    };
+    addEventListener('scroll', function () { if (!hQ) { hQ = true; requestAnimationFrame(drift); } }, { passive: true });
+    drift();
+  }
+
   // Film pop-up: starts at the beginning with sound. YouTube's own buttons, title and logo stay hidden:
   // our layer sits over the player, so it never sees the mouse, and our cover hides it until it is playing.
   var vd = $('#vd'), bgPause = function () {}, bgPlay = function () {}, pp = null, ptick = 0;

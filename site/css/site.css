@@ -138,3 +138,16 @@ dialog{border:0;padding:0;background:#000000f2;max-width:none;max-height:none;wi
 .vf .vc{min-height:0;border-radius:0;font:inherit}
 /* the player is taller than the frame: YouTube's title bar and logo sit in the cropped strips, the picture keeps its full size */
 .vf .vp{overflow:hidden}.vf .vp iframe{inset:auto;left:0;top:-72px;height:calc(100% + 144px)}
+/* hero fills the screen under the sale ribbon on every desktop size; type scales with height too, so short screens still fit */
+.hero{min-height:max(560px,calc(100svh - var(--an,43px)))}
+@media(min-width:901px){
+.hero>.w{padding-block:clamp(104px,15svh,170px) clamp(96px,13svh,150px)}
+.hero h1{font-size:clamp(44px,min(6.1vw,9.4svh),96px)}
+.hero .sub{margin:clamp(14px,2.4svh,28px) 0 clamp(20px,3.4svh,36px)}
+.hero .k{margin-bottom:clamp(10px,2svh,22px)}
+.hero .big{max-width:min(430px,46svh)}
+}
+.hero>img,.hero>.w,.scr{will-change:translate,opacity}
+/* menu never squeezes: items keep their size, and the type steps down a little on narrower desktops */
+#mn>a,#mn>.dd,.dd>a{flex:none}
+@media(max-width:1480px){#mn>a:not(.btn),.dd>a{font-size:15px;padding-inline:8px;letter-spacing:.01em}#mn .sos{margin-inline:6px;padding-left:8px}}
