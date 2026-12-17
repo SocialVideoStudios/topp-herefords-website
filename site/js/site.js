@@ -131,7 +131,7 @@
             playing = e.data === 1;
             // YouTube shows its title for the first moments of playback, so the cover lifts once that has gone
             clearTimeout(reveal);
-            if (playing && !shown) reveal = setTimeout(function () { shown = true; draw(); }, 3200);
+            if (playing && !shown) reveal = setTimeout(function () { shown = true; draw(); }, 400);
             if (e.data === 0) { pp.seekTo(0, true); pp.pauseVideo(); shown = false; }
             draw();
           }
