@@ -53,6 +53,19 @@
   lb.onclick = function (e) { if (e.target !== li) lb.close(); };
   lb.addEventListener('keydown', function (e) { var n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { var b = shots[shots.indexOf(cur) + n]; if (b) show(b); } });
 
+  // Hero video: plays in a pop-up, and stops when the pop-up closes
+  var vb = $('#vb'), vd = $('#vd');
+  if (vb && vd) {
+    vb.addEventListener('click', function (e) {
+      if (e.metaKey || e.ctrlKey || !vd.showModal) return;
+      e.preventDefault();
+      $('.vf', vd).innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/huIl3icbmIo?start=71&autoplay=1&rel=0&playsinline=1" title="Topp Herefords on LiveAg Originals" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+      vd.showModal();
+    });
+    vd.addEventListener('click', function (e) { if (!e.target.closest('.vf')) vd.close(); });
+    vd.addEventListener('close', function () { $('.vf', vd).innerHTML = ''; });
+  }
+
   // Lot number carried over from a lot page
   var lot = (location.search.match(/[?&]lot=([1-9])\b/) || [])[1], box = $('#inquiry-4');
   if (lot && box) box.value = 'Lot ' + lot;
