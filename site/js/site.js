@@ -53,6 +53,14 @@
   lb.onclick = function (e) { if (e.target !== li) lb.close(); };
   lb.addEventListener('keydown', function (e) { var n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { var b = shots[shots.indexOf(cur) + n]; if (b) show(b); } });
 
+  // What ranchers believe in: one open at a time, with its photo
+  var bv = all('.bv li');
+  bv.forEach(function (li) {
+    $('button', li).addEventListener('click', function () {
+      bv.forEach(function (x) { x.classList.toggle('on', x === li); $('button', x).setAttribute('aria-expanded', x === li); });
+    });
+  });
+
   // Film pop-up: plays with sound, and stops when the pop-up closes
   var vd = $('#vd'), bgPause = function () {}, bgPlay = function () {};
   function film() {
