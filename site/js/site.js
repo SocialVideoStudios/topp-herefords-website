@@ -55,10 +55,20 @@
 
   // What ranchers believe in: one open at a time, with its photo
   var bv = all('.bv li');
+  function bvOpen(li) { bv.forEach(function (x) { x.classList.toggle('on', x === li); $('button', x).setAttribute('aria-expanded', x === li); }); }
+  var bvHover = matchMedia('(hover: hover) and (pointer: fine)'), bvX = -1, bvY = -1, bvT = 0;
   bv.forEach(function (li) {
-    $('button', li).addEventListener('click', function () {
-      bv.forEach(function (x) { x.classList.toggle('on', x === li); $('button', x).setAttribute('aria-expanded', x === li); });
+    var b = $('button', li);
+    b.addEventListener('click', function () { bvOpen(li); });
+    b.addEventListener('focus', function () { bvOpen(li); });
+    // opens on hover; only real mouse movement counts, so the list shifting under a still cursor never flips it
+    li.addEventListener('pointermove', function (e) {
+      if (!bvHover.matches || e.pointerType !== 'mouse' || li.classList.contains('on')) return;
+      if (e.clientX === bvX && e.clientY === bvY) return;
+      bvX = e.clientX; bvY = e.clientY;
+      clearTimeout(bvT); bvT = setTimeout(function () { bvOpen(li); }, 90);
     });
+    li.addEventListener('pointerleave', function () { clearTimeout(bvT); });
   });
 
   // Film pop-up: plays with sound, and stops when the pop-up closes
