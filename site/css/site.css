@@ -112,3 +112,24 @@ dialog{border:0;padding:0;background:#000000f2;max-width:none;max-height:none;wi
 .bp{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .35s,visibility .35s}.bp>div{overflow:hidden;max-width:560px}.on .bp{grid-template-rows:1fr;visibility:visible}.bp .btn{margin:8px 0 30px}
 .bn{display:flex;align-items:center;gap:20px;margin-bottom:16px}.bn b{font:400 clamp(52px,4.8vw,74px)/1 var(--h);color:var(--a);font-variant-numeric:lining-nums;flex:none}.bn span{font-weight:600;line-height:1.4;color:var(--ink);max-width:19em}
 @media(max-width:900px){.bv .w{padding-left:var(--x);min-height:0}.bv h2{margin-bottom:20px}.bv li,.bv li:first-child{border:0;margin-bottom:44px}.bv li:last-child{margin-bottom:0}.bv li>img{position:static;transform:none;width:100%;height:auto;aspect-ratio:4/5;opacity:1;border-radius:14px}.bv button{color:var(--ink);padding:18px 0 14px;pointer-events:none}.bp{grid-template-rows:1fr;visibility:visible}.bp .btn{margin-bottom:0}}
+/* film pop-up: our own play button and bar; YouTube's controls stay hidden */
+.vf{position:relative}
+.vp,.vp iframe,.vk{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vk{cursor:pointer}
+.vc{position:absolute;inset:0;display:grid;place-items:center;border:0;padding:0;cursor:pointer;background:#0d0a06 url(../img/made.jpg) center/cover;transition:opacity .5s}
+.vc::before{content:"";position:absolute;inset:0;background:#0d0a06a6}
+.vc span{position:relative;display:grid;place-items:center;width:clamp(64px,8vw,92px);aspect-ratio:1;border-radius:50%;background:var(--a);color:#fff;box-shadow:0 10px 30px #0006;transition:transform .2s}
+.vc:hover span,.vc:focus-visible span{transform:scale(1.06)}
+.vc svg{width:42%;fill:currentColor;margin-left:6%}
+.vf.play .vc{opacity:0;pointer-events:none}
+.vbar{position:absolute;left:0;right:0;bottom:0;z-index:2;display:flex;align-items:center;gap:14px;padding:28px 18px 14px;background:linear-gradient(#0000,#000c);color:#fff;transition:opacity .3s}
+@media(hover:hover){.vf.play:not(:hover) .vbar{opacity:0}}
+.vpb{flex:none;display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:#fff2;color:#fff;cursor:pointer}
+.vpb:hover{background:#fff4}.vpb svg{width:18px;fill:currentColor}
+.vs{flex:1;min-width:0;height:22px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;--p:0%}
+.vs::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--al) var(--p),#fff5 var(--p))}
+.vs::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(90deg,var(--al) var(--p),#fff5 var(--p))}
+.vs::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;margin-top:-5px;border:0;border-radius:50%;background:#fff}
+.vs::-moz-range-thumb{width:14px;height:14px;border:0;border-radius:50%;background:#fff}
+.vt{flex:none;font-size:13px;font-variant-numeric:tabular-nums;opacity:.9}
+.vf button:focus-visible,.vs:focus-visible{outline:2px solid var(--al);outline-offset:2px}

@@ -71,19 +71,85 @@
     li.addEventListener('pointerleave', function () { clearTimeout(bvT); });
   });
 
-  // Film pop-up: plays with sound, and stops when the pop-up closes
-  var vd = $('#vd'), bgPause = function () {}, bgPlay = function () {};
+  // YouTube's player script, loaded once and shared by both films
+  var ytQ = [];
+  function ytApi(cb) {
+    if (window.YT && YT.Player) return cb();
+    ytQ.push(cb); if (ytQ.length > 1) return;
+    window.onYouTubeIframeAPIReady = function () { ytQ.splice(0).forEach(function (f) { f(); }); };
+    var sc = document.createElement('script'); sc.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(sc);
+  }
+
+  // Film pop-up: starts at the beginning with sound. YouTube's own buttons, title and logo stay hidden:
+  // our layer sits over the player, so it never sees the mouse, and our cover hides it until it is playing.
+  var vd = $('#vd'), bgPause = function () {}, bgPlay = function () {}, pp = null, ptick = 0;
+  var ICON_PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>';
+  var ICON_PAUSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>';
+  function mmss(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + t % 60).slice(-2); }
   function film() {
     bgPause();
-    $('.vf', vd).innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/huIl3icbmIo?start=71&autoplay=1&rel=0&playsinline=1" title="Topp Herefords on LiveAg Originals" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    var vf = $('.vf', vd);
+    vf.className = 'vf';
+    vf.innerHTML = '<div class="vp"><div id="pv"></div></div><div class="vk"></div>' +
+      '<button class="vc" type="button" aria-label="Play the video"><span>' + ICON_PLAY + '</span></button>' +
+      '<div class="vbar"><button class="vpb" type="button" aria-label="Play">' + ICON_PLAY + '</button>' +
+      '<input class="vs" type="range" min="0" max="1000" step="1" value="0" aria-label="Video position">' +
+      '<span class="vt">0:00</span></div>';
+    var vk = $('.vk', vf), vc = $('.vc', vf), vpb = $('.vpb', vf), vs = $('.vs', vf), vt = $('.vt', vf);
+    var ok = false, playing = false, shown = false, dragging = false, reveal = 0;
+    function toggle() { if (!ok) return; if (playing) pp.pauseVideo(); else pp.playVideo(); }
+    function draw() {
+      vpb.innerHTML = playing ? ICON_PAUSE : ICON_PLAY;
+      vpb.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+      vf.classList.toggle('play', playing && shown);
+    }
+    vk.addEventListener('click', toggle); vc.addEventListener('click', toggle); vpb.addEventListener('click', toggle);
+    vs.addEventListener('input', function () { dragging = true; var d = ok && pp.getDuration(); if (d) vt.textContent = mmss(d * vs.value / 1000) + ' / ' + mmss(d); });
+    vs.addEventListener('change', function () { dragging = false; var d = ok && pp.getDuration(); if (d) pp.seekTo(d * vs.value / 1000, true); });
     vd.showModal();
+    vc.focus();
+    ytApi(function () {
+      if (!vd.open || !$('#pv', vf)) return;
+      pp = new YT.Player('pv', {
+        host: 'https://www.youtube-nocookie.com', videoId: 'huIl3icbmIo',
+        playerVars: { autoplay: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, cc_load_policy: 0, playsinline: 1, start: 0 },
+        events: {
+          onReady: function () {
+            ok = true;
+            var f = pp.getIframe(); f.tabIndex = -1; f.title = 'Topp Herefords on LiveAg Originals';
+            try { pp.unloadModule('captions'); pp.unloadModule('cc'); } catch (x) {}
+            pp.unMute(); pp.setVolume(100); pp.playVideo();
+            ptick = setInterval(function () {
+              var d = pp.getDuration && pp.getDuration(), t = pp.getCurrentTime && pp.getCurrentTime();
+              if (!d || dragging) return;
+              vs.value = Math.round(1000 * t / d);
+              vs.style.setProperty('--p', (100 * t / d) + '%');
+              vt.textContent = mmss(t) + ' / ' + mmss(d);
+            }, 250);
+          },
+          onStateChange: function (e) {
+            playing = e.data === 1;
+            // YouTube shows its title for the first moments of playback, so the cover lifts once that has gone
+            clearTimeout(reveal);
+            if (playing && !shown) reveal = setTimeout(function () { shown = true; draw(); }, 3200);
+            if (e.data === 0) { pp.seekTo(0, true); pp.pauseVideo(); shown = false; }
+            draw();
+          }
+        }
+      });
+    });
   }
   if (vd && vd.showModal) {
     all('[data-video]').forEach(function (b) {
       b.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); e.stopPropagation(); film(); });
     });
     vd.addEventListener('click', function (e) { if (!e.target.closest('.vf')) vd.close(); });
-    vd.addEventListener('close', function () { $('.vf', vd).innerHTML = ''; bgPlay(); });
+    vd.addEventListener('keydown', function (e) { if (e.key === ' ' && !e.target.closest('button,input') && pp && pp.getPlayerState) { e.preventDefault(); if (pp.getPlayerState() === 1) pp.pauseVideo(); else pp.playVideo(); } });
+    vd.addEventListener('close', function () {
+      clearInterval(ptick);
+      try { if (pp) pp.destroy(); } catch (x) {}
+      pp = null; $('.vf', vd).innerHTML = ''; bgPlay();
+    });
   }
 
   // Silent film behind the quote. Clicking anywhere on the section opens the pop-up.
@@ -91,7 +157,7 @@
   if (qt && vd && vd.showModal) {
     qt.classList.add('can');
     qt.addEventListener('click', function () { if (!String(getSelection())) film(); });
-    var FROM = 71, TO = 585, bg = $('.bg', qt), yt = null, ready = false, seen = false, wait = 0;
+    var asked = false, FROM = 71, TO = 585, bg = $('.bg', qt), yt = null, ready = false, seen = false, wait = 0;
     var calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
     var hide = function () { clearTimeout(wait); bg.classList.remove('on'); };
     bgPause = function () { hide(); if (ready) yt.pauseVideo(); };
@@ -126,9 +192,8 @@
         seen = n[n.length - 1].isIntersecting;
         if (!seen) return bgPause();
         if (ready) return bgPlay();
-        if (yt || window.onYouTubeIframeAPIReady) return;
-        window.onYouTubeIframeAPIReady = start;
-        var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+        if (yt || asked) return;
+        asked = true; ytApi(start);
       }, { rootMargin: '200px' }).observe(qt);
       document.addEventListener('visibilitychange', function () { if (document.hidden) bgPause(); else bgPlay(); });
     }
