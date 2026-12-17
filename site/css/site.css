@@ -141,7 +141,7 @@ dialog{border:0;padding:0;background:#000000f2;max-width:none;max-height:none;wi
 /* hero fills the screen under the sale ribbon on every desktop size; type scales with height too, so short screens still fit */
 .hero{min-height:max(560px,calc(100svh - var(--an,43px)))}
 @media(min-width:901px){
-.hero>.w{padding-block:clamp(104px,15svh,170px) clamp(96px,13svh,150px)}
+.hero>.w{padding-block:clamp(96px,13svh,170px) clamp(88px,11.5svh,150px)}
 .hero h1{font-size:clamp(44px,min(6.1vw,9.4svh),96px)}
 .hero .sub{margin:clamp(14px,2.4svh,28px) 0 clamp(20px,3.4svh,36px)}
 .hero .k{margin-bottom:clamp(10px,2svh,22px)}
