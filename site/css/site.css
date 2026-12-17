@@ -102,4 +102,4 @@ dialog{border:0;padding:0;background:#000000f2;max-width:none;max-height:none;wi
 .bg{position:absolute;inset:0;overflow:hidden;container-type:size;opacity:0;transition:opacity 1s;pointer-events:none}.bg.on{opacity:1}
 .bg iframe{position:absolute;left:50%;top:50%;width:max(128cqw,calc(140cqh*16/9));aspect-ratio:16/9;height:auto;border:0;transform:translate(-50%,-50%);pointer-events:none}
 .qt.can::before{background:linear-gradient(90deg,#0d0a06e6,#0d0a06bf 45%,#0d0a064d 85%)}
-@media(max-width:900px){.qt.can::before{background:#0d0a06bd}}
+@media(max-width:900px){.qt.can::before{background:#0d0a069e}}
