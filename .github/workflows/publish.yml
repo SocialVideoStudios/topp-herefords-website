@@ -1,0 +1,61 @@
+name: Publish to HerdYard
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "tools/publish.py", ".github/workflows/publish.yml"]
+  workflow_dispatch:
+    inputs:
+      overwrite:
+        description: "Replace edits made in HerdYard"
+        type: boolean
+        default: false
+
+permissions:
+  contents: write   # saves a record of the last publish on the herdyard-state branch
+
+concurrency:
+  group: herdyard
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Load the record of the last publish
+        run: |
+          mkdir -p .state
+          if git ls-remote --exit-code origin herdyard-state >/dev/null; then
+            git fetch --depth 1 origin herdyard-state
+            git show FETCH_HEAD:herdyard.json > .state/herdyard.json
+          fi
+
+      - name: Publish
+        env:
+          HERDYARD_CODE: ${{ secrets.HERDYARD_CODE }}
+          OVERWRITE: ${{ inputs.overwrite }}
+        run: python3 -u tools/publish.py
+
+      - name: Save the record of this publish
+        run: |
+          cd .state
+          git init -q -b herdyard-state
+          git add herdyard.json
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -qm "Record of last HerdYard publish"
+          git -c http.extraheader="AUTHORIZATION: basic $(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)" push -qf "https://github.com/${{ github.repository }}" herdyard-state
+        env:
+          GH_TOKEN: ${{ github.token }}
+
+      - name: Keep a copy of what was there before
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: herdyard-before
+          path: .backup/
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 30
