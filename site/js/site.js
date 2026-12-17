@@ -53,17 +53,67 @@
   lb.onclick = function (e) { if (e.target !== li) lb.close(); };
   lb.addEventListener('keydown', function (e) { var n = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (n) { var b = shots[shots.indexOf(cur) + n]; if (b) show(b); } });
 
-  // Hero video: plays in a pop-up, and stops when the pop-up closes
-  var vb = $('#vb'), vd = $('#vd');
-  if (vb && vd) {
-    vb.addEventListener('click', function (e) {
-      if (e.metaKey || e.ctrlKey || !vd.showModal) return;
-      e.preventDefault();
-      $('.vf', vd).innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/huIl3icbmIo?start=71&autoplay=1&rel=0&playsinline=1" title="Topp Herefords on LiveAg Originals" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
-      vd.showModal();
+  // Film pop-up: plays with sound, and stops when the pop-up closes
+  var vd = $('#vd'), bgPause = function () {}, bgPlay = function () {};
+  function film() {
+    bgPause();
+    $('.vf', vd).innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/huIl3icbmIo?start=71&autoplay=1&rel=0&playsinline=1" title="Topp Herefords on LiveAg Originals" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+    vd.showModal();
+  }
+  if (vd && vd.showModal) {
+    all('[data-video]').forEach(function (b) {
+      b.addEventListener('click', function (e) { if (e.metaKey || e.ctrlKey) return; e.preventDefault(); e.stopPropagation(); film(); });
     });
     vd.addEventListener('click', function (e) { if (!e.target.closest('.vf')) vd.close(); });
-    vd.addEventListener('close', function () { $('.vf', vd).innerHTML = ''; });
+    vd.addEventListener('close', function () { $('.vf', vd).innerHTML = ''; bgPlay(); });
+  }
+
+  // Silent film behind the quote. Clicking anywhere on the section opens the pop-up.
+  var qt = $('.qt');
+  if (qt && vd && vd.showModal) {
+    qt.classList.add('can');
+    qt.addEventListener('click', function () { if (!String(getSelection())) film(); });
+    var FROM = 71, TO = 585, bg = $('.bg', qt), yt = null, ready = false, seen = false, wait = 0;
+    var calm = matchMedia('(prefers-reduced-motion: reduce)').matches || (navigator.connection && navigator.connection.saveData);
+    var hide = function () { clearTimeout(wait); bg.classList.remove('on'); };
+    bgPause = function () { hide(); if (ready) yt.pauseVideo(); };
+    bgPlay = function () { if (ready && seen && !vd.open && !document.hidden) { yt.mute(); yt.playVideo(); } };
+    var start = function () {
+      yt = new YT.Player('bgv', {
+        host: 'https://www.youtube-nocookie.com', videoId: 'huIl3icbmIo',
+        playerVars: { autoplay: 1, mute: 1, controls: 0, disablekb: 1, fs: 0, rel: 0, iv_load_policy: 3, cc_load_policy: 0, playsinline: 1, start: FROM },
+        events: {
+          onReady: function () {
+            ready = true; yt.mute();
+            var f = yt.getIframe(); f.tabIndex = -1; f.title = 'Background video';
+            if (seen) bgPlay(); else yt.pauseVideo();
+          },
+          onStateChange: function (e) {
+            hide();
+            if (e.data === 1) {
+              try { yt.unloadModule('captions'); } catch (x) {}
+              // YouTube shows its title and buttons for a moment after play; wait until they are gone
+              wait = setTimeout(function () { if (!vd.open) bg.classList.add('on'); }, 4000);
+            } else if (e.data === 0) { yt.seekTo(FROM, true); bgPlay(); }
+          }
+        }
+      });
+      setInterval(function () {
+        if (!ready || !seen || !yt.getCurrentTime || yt.getCurrentTime() < TO) return;
+        hide(); setTimeout(function () { yt.seekTo(FROM, true); bgPlay(); }, 1000);
+      }, 2000);
+    };
+    if (!calm && 'IntersectionObserver' in window) {
+      new IntersectionObserver(function (n) {
+        seen = n[n.length - 1].isIntersecting;
+        if (!seen) return bgPause();
+        if (ready) return bgPlay();
+        if (yt || window.onYouTubeIframeAPIReady) return;
+        window.onYouTubeIframeAPIReady = start;
+        var s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+      }, { rootMargin: '200px' }).observe(qt);
+      document.addEventListener('visibilitychange', function () { if (document.hidden) bgPause(); else bgPlay(); });
+    }
   }
 
   // Lot number carried over from a lot page

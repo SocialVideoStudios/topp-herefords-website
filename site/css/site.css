@@ -97,3 +97,9 @@ dialog{border:0;padding:0;background:#000000f2;max-width:none;max-height:none;wi
 .evs{display:flex;flex-wrap:wrap;gap:12px}
 .vf{width:min(92vw,1180px,calc(82vh*16/9));aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden}.vf iframe{display:block;width:100%;height:100%;border:0}
 @media(max-width:600px){.evs .ev{width:100%}}
+/* silent video behind the quote: the photo shows until it is playing, and whenever it is not */
+.qt{overflow:hidden}.qt.can{cursor:pointer}
+.bg{position:absolute;inset:0;overflow:hidden;container-type:size;opacity:0;transition:opacity 1s;pointer-events:none}.bg.on{opacity:1}
+.bg iframe{position:absolute;left:50%;top:50%;width:max(128cqw,calc(140cqh*16/9));aspect-ratio:16/9;height:auto;border:0;transform:translate(-50%,-50%);pointer-events:none}
+.qt.can::before{background:linear-gradient(90deg,#0d0a06e6,#0d0a06bf 45%,#0d0a064d 85%)}
+@media(max-width:900px){.qt.can::before{background:#0d0a06bd}}
